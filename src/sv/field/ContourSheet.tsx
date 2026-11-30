@@ -1,6 +1,6 @@
 // Contouring by the grid method: staff readings at every grid point from two level set-ups → RLs →
 // contour map with an interval that gives at least 7 contour lines; plus the level book in rise & fall order.
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { contourSegments, levels, pickInterval, type Seg as CSeg } from '../engine/contour'
 import { reduceLevels, type LevelRow } from '../engine/level'
 import { Check, Field, fx, has, n } from './Grid'
@@ -55,6 +55,35 @@ export const contourSample = (): ContourData => {
   }
 }
 
+const MAX_PTS = 30
+
+/** grid-point count box: holds what you type (empty, "1" on the way to "12"…) and only clamps when you leave it */
+function CountIn({ value, onCommit }: { value: number; onCommit: (v: number) => void }) {
+  const [draft, setDraft] = useState(String(value))
+  useEffect(() => setDraft(String(value)), [value])
+  const ok = (t: string) => /^\d+$/.test(t) && +t >= 2 && +t <= MAX_PTS
+  return (
+    <input
+      className="field w-14"
+      type="number"
+      inputMode="numeric"
+      min={2}
+      max={MAX_PTS}
+      value={draft}
+      onChange={(e) => {
+        const t = e.target.value
+        setDraft(t)
+        if (ok(t) && +t !== value) onCommit(+t)
+      }}
+      onBlur={() => {
+        const v = Math.max(2, Math.min(MAX_PTS, Math.round(+draft) || value))
+        setDraft(String(v))
+        if (v !== value) onCommit(v)
+      }}
+    />
+  )
+}
+
 const labelsOf = (s: string, k: number, fallback: (i: number) => string) => {
   const parts = s.includes(',') ? s.split(',').map((x) => x.trim()) : s.split('')
   return Array.from({ length: k }, (_, i) => parts[i] || fallback(i))
@@ -90,7 +119,7 @@ export function ContourSheet({ data, set }: { data: ContourData; set: (d: Contou
 
   const resize = (r: number, c: number) => {
     const read = Array.from({ length: r }, (_, i) => Array.from({ length: c }, (_, j) => data.read[i]?.[j] ?? ''))
-    set({ ...data, rows: r, cols: c, read, split: Math.min(data.split, c) })
+    set({ ...data, rows: r, cols: c, read, split: Math.min(data.split, c - 1) })
   }
   const setCell = (r: number, c: number, v: string) => set({ ...data, read: data.read.map((row, i) => (i === r ? row.map((x, j) => (j === c ? v : x)) : row)) })
 
@@ -139,8 +168,8 @@ export function ContourSheet({ data, set }: { data: ContourData; set: (d: Contou
         <label className="flex flex-col gap-0.5 text-xs">
           <span className="text-mute font-semibold">Grid points</span>
           <span className="flex items-center gap-1">
-            <input className="field w-14" type="number" min={2} max={15} value={data.rows} onChange={(e) => resize(Math.max(2, Math.min(15, +e.target.value || 2)), data.cols)} /> rows ×
-            <input className="field w-14" type="number" min={2} max={15} value={data.cols} onChange={(e) => resize(data.rows, Math.max(2, Math.min(15, +e.target.value || 2)))} /> cols
+            <CountIn value={data.rows} onCommit={(r) => resize(r, data.cols)} /> rows ×
+            <CountIn value={data.cols} onCommit={(c) => resize(data.rows, c)} /> cols
           </span>
           <span className="text-[11px] text-faint">50 m at 5 m = 11 × 11</span>
         </label>
