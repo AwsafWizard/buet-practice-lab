@@ -1077,3 +1077,45 @@ svg [data-tip-hot] {
 .sv-rowbtn:disabled {
   opacity: 0.3;
 }
+
+/* CE 104 level book fill-in-the-blanks */
+.lb-table td {
+  padding: 2px 3px;
+}
+.lb-in {
+  width: 5.2rem;
+  background: color-mix(in oklab, var(--c-accent) 6%, var(--c-bg));
+  border: 1px dashed color-mix(in oklab, var(--c-accent) 55%, var(--c-line));
+  border-radius: 6px;
+  padding: 3px 6px;
+  color: var(--c-ink);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  text-align: right;
+  outline: none;
+}
+.lb-in::placeholder {
+  color: var(--c-faint);
+  text-align: center;
+}
+.lb-in:focus {
+  border-style: solid;
+  border-color: var(--c-accent);
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--c-accent) 25%, transparent);
+}
+.lb-in.is-right {
+  border: 1px solid var(--c-good);
+  background: color-mix(in oklab, var(--c-good) 10%, var(--c-bg));
+}
+.lb-in.is-wrong {
+  border: 1px solid var(--c-bad);
+  background: color-mix(in oklab, var(--c-bad) 10%, var(--c-bg));
+}
+.lb-table tfoot td {
+  border-top: 2px solid var(--c-line);
+  padding-top: 4px;
+}
+.lb-table th.r {
+  text-align: right;
+  padding-right: 8px;
+}

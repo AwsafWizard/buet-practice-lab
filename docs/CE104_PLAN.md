@@ -69,3 +69,12 @@ questions, add figures and true/false, no maths.
   the whole compass topic or the chainage/back-bearing sums. Questions may carry `fig` (`types.ts`).
 - Quiz arena: the instruments mock is 8 drawing + 12 written questions; a "Parts of the instruments" preset;
   the course-wide mixes leave the drawing questions out.
+
+## Level book fill-in-the-blanks (2 Dec)
+User asked: in levelling, fill-in-the-blank problems over the whole level-book chart.
+- `drills/levelBook.ts` builds a fresh page (7–10 rows, 1–2 change points, mm integers) for rise & fall or HI, and
+  blanks either the derived columns ("reduce the whole book") or a mix of readings + derived cells ("missing
+  entries"). A blank set is kept only if propagation through the book's relations finds every blank, so each
+  page has one answer; the solve order doubles as the worked steps. Totals and the arithmetic check are always blank.
+- `components/LevelBookFill.tsx`: the table with input cells, Check / Show answers & working / New book; shown at the
+  top of the levelling Maths tab ("Maths & level book"). Attempts: `sv-level:drill:lbook-<method>-<level>`.

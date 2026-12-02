@@ -6,6 +6,7 @@ import { Md, Tabs } from '../../components/ui'
 import { useStore } from '../../store'
 import { cardsFor, questionsFor, qKey, SV_LEARN } from '../content'
 import { Flashcards } from '../components/Flashcards'
+import { LevelBookFill } from '../components/LevelBookFill'
 import { SvTopicIcon } from '../components/icons'
 import { kindsFor } from '../field/kinds'
 import { DRILLS } from '../drills/gens'
@@ -37,7 +38,7 @@ export default function SvTopicPage() {
     { v: 'learn', label: 'Learn' },
     ...(kinds.length ? [{ v: 'field' as Tab, label: 'Field book' }] : []),
     { v: 'quiz', label: 'Quiz', badge: <span className="num text-[10px] text-faint">{qs.length}</span> },
-    ...(drills.length ? [{ v: 'maths' as Tab, label: 'Maths', badge: <span className="num text-[10px] text-faint">{drills.length}</span> }] : []),
+    ...(drills.length ? [{ v: 'maths' as Tab, label: t.id === 'sv-level' ? 'Maths & level book' : 'Maths', badge: <span className="num text-[10px] text-faint">{drills.length}</span> }] : []),
     { v: 'viva', label: 'Viva', badge: <span className="num text-[10px] text-faint">{cardsFor(t.id).length}</span> },
   ]
   return (
@@ -82,7 +83,12 @@ export default function SvTopicPage() {
         </div>
       )}
       {cur === 'quiz' && <QuizArena lockTopic={t.id} />}
-      {cur === 'maths' && <DrillDeck topic={t.id} lock />}
+      {cur === 'maths' && (
+        <div className="space-y-5">
+          {t.id === 'sv-level' && <LevelBookFill />}
+          <DrillDeck topic={t.id} lock />
+        </div>
+      )}
       {cur === 'viva' && <Flashcards pool={deck} />}
     </div>
   )
